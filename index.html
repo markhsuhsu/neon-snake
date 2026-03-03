@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>霓虹貪食蛇 | Neon Snake</title>
+    <meta name="description" content="經典貪食蛇線上遊戲，霓虹視覺風格，支援排行榜記錄">
+
+    <!-- PWA & iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="霓虹蛇">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0a0a1a">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+
+    <!-- iOS Splash Screens -->
+    <link rel="apple-touch-startup-image"
+        media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)"
+        href="icons/splash-1290x2796.png">
+    <link rel="apple-touch-startup-image"
+        media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)"
+        href="icons/splash-1179x2556.png">
+    <link rel="apple-touch-startup-image"
+        media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)"
+        href="icons/splash-1170x2532.png">
+    <link rel="apple-touch-startup-image"
+        media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)"
+        href="icons/splash-750x1334.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+TC:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="particles"></div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active">
+        <h1 class="neon-title">NEON<br>SNAKE</h1>
+        <p class="subtitle">霓虹貪食蛇</p>
+        <div class="input-group">
+            <label for="player-name">輸入你的名字</label>
+            <input type="text" id="player-name" maxlength="12" placeholder="Player" autocomplete="off">
+        </div>
+        <button id="btn-start" class="btn-neon">開始遊戲</button>
+        <button id="btn-leaderboard" class="btn-ghost">🏆 排行榜</button>
+        <div class="controls-hint">
+            <span>滑動 或 方向鍵操作</span>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <div id="game-hud">
+            <div class="hud-item">
+                <span class="hud-label">分數</span>
+                <span id="hud-score" class="hud-value">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">最高</span>
+                <span id="hud-best" class="hud-value">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">長度</span>
+                <span id="hud-length" class="hud-value">3</span>
+            </div>
+        </div>
+        <div id="canvas-wrapper">
+            <canvas id="game-canvas"></canvas>
+            <div id="pause-overlay" class="hidden">
+                <span>⏸ 暫停中</span>
+                <small>點擊畫面繼續</small>
+            </div>
+        </div>
+        <!-- Virtual D-Pad for mobile -->
+        <div id="dpad">
+            <button class="dpad-btn" id="dpad-up" aria-label="上">▲</button>
+            <div class="dpad-row">
+                <button class="dpad-btn" id="dpad-left" aria-label="左">◀</button>
+                <button class="dpad-btn dpad-center" id="dpad-pause" aria-label="暫停">⏸</button>
+                <button class="dpad-btn" id="dpad-right" aria-label="右">▶</button>
+            </div>
+            <button class="dpad-btn" id="dpad-down" aria-label="下">▼</button>
+        </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="screen">
+        <h2 class="gameover-title">GAME OVER</h2>
+        <div id="final-score-display">
+            <span class="final-label">最終分數</span>
+            <span id="final-score" class="final-value">0</span>
+        </div>
+        <div id="new-record" class="hidden">🎉 新紀錄！</div>
+        <div class="gameover-buttons">
+            <button id="btn-retry" class="btn-neon">再來一局</button>
+            <button id="btn-go-leaderboard" class="btn-ghost">🏆 排行榜</button>
+            <button id="btn-go-home" class="btn-ghost">🏠 回主畫面</button>
+        </div>
+    </div>
+
+    <!-- Leaderboard Screen -->
+    <div id="leaderboard-screen" class="screen">
+        <h2 class="leaderboard-title">🏆 排行榜</h2>
+        <div id="leaderboard-table-wrapper">
+            <table id="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>玩家</th>
+                        <th>分數</th>
+                        <th>長度</th>
+                        <th>日期</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                </tbody>
+            </table>
+            <p id="no-records" class="hidden">還沒有紀錄，快去挑戰吧！</p>
+        </div>
+        <div class="leaderboard-buttons">
+            <button id="btn-back-home" class="btn-neon">返回</button>
+            <button id="btn-clear-scores" class="btn-ghost btn-danger">清除紀錄</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+    <script>
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => { });
+        }
+    </script>
+</body>
+
+</html>
